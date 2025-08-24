@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Kauai All Landmarks Navigation Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    #map {
+      height: 100vh;
+      width: 100vw;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    // Initialize map centered on Kauai
+    const map = L.map('map').setView([22.05, -159.5], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // JSON dataset
+    const data = {
+      "Towns": [
+        {"name": "Haena", "latitude": 22.2249, "longitude": -159.5615, "region": "North Shore"},
+        {"name": "Kilauea", "latitude": 22.2122, "longitude": -159.4085, "region": "North Shore"},
+        {"name": "Wailua", "latitude": 22.0524, "longitude": -159.3368, "region": "East Side"},
+        {"name": "Poipu", "latitude": 21.8747, "longitude": -159.4557, "region": "South Shore"},
+        {"name": "Hanapepe", "latitude": 21.9073, "longitude": -159.5944, "region": "South Shore"},
+        {"name": "Waimea", "latitude": 21.9571, "longitude": -159.6692, "region": "West Side"},
+        {"name": "Kekaha", "latitude": 21.9669, "longitude": -159.7118, "region": "West Side"},
+        {"name": "Mana", "latitude": 21.9750, "longitude": -159.7375, "region": "West Side"}
+      ],
+      "Landmarks": [
+        {
+          "name": "Na Pali Coast",
+          "latitude": 22.1750,
+          "longitude": -159.6500,
+          "region": "North Shore",
+          "description": "Dramatic cliffs, accessible by Kalalau Trail (permit required) from Haena, boat from Eleele, or helicopter. Check hawaii.gov/dlnr for trail status."
+        },
+        {
+          "name": "Waimea Canyon",
+          "latitude": 22.0550,
+          "longitude": -159.6650,
+          "region": "West Side",
+          "description": "Grand Canyon of the Pacific, accessible by car from Waimea via Hwy 550, with hiking trails and lookouts."
+        },
+        {
+          "name": "Wailua River/Fern Grotto",
+          "latitude": 22.0450,
+          "longitude": -159.3360,
+          "region": "East Side",
+          "description": "Scenic river with lush grotto, accessible by kayak or boat tour from Wailua."
+        },
+        {
+          "name": "Spouting Horn",
+          "latitude": 21.8846,
+          "longitude": -159.4935,
+          "region": "South Shore",
+          "description": "Natural blowhole in Poipu with dramatic water jets, free parking nearby."
+        },
+        {
+          "name": "Hanapepe Swinging Bridge",
+          "latitude": 21.9100,
+          "longitude": -159.5920,
+          "region": "South Shore",
+          "description": "Historic pedestrian bridge in Hanapepe, short walk from town center."
+        },
+        {
+          "name": "Kilauea Point Lighthouse",
+          "latitude": 22.2316,
+          "longitude": -159.4019,
+          "region": "North Shore",
+          "description": "Historic lighthouse in Kilauea with wildlife and ocean views, open for tours."
+        },
+        {
+          "name": "Polihale Beach",
+          "latitude": 22.0820,
+          "longitude": -159.7570,
+          "region": "West Side",
+          "description": "Remote beach near Mana, 4WD recommended, stunning sunsets."
+        }
+      ]
+    };
+
+    // Layer groups for towns and landmarks
+    const townLayer = L.layerGroup();
+    const landmarkLayer = L.layerGroup();
+
+    // Town markers (circles: blue for North Shore, red for South Shore, green for East Side, orange for West Side)
+    const townColors = {
+      "North Shore": "blue",
+      "South Shore": "red",
+      "East Side": "green",
+      "West Side": "orange"
+    };
+    data.Towns.forEach(town => {
+      L.circleMarker([town.latitude, town.longitude], {
+        radius: 6,
+        color: townColors[town.region],
+        fillOpacity: 0.8
+      }).addTo(townLayer).bindPopup(`${town.name} (${town.region})<br>${town.name === 'Haena' ? 'Kalalau Trail trailhead nearby.' : town.name === 'Waimea' || town.name === 'Kekaha' ? 'Access point for Waimea Canyon drive.' : town.name === 'Wailua' ? 'Access point for Wailua River tours.' : town.name === 'Poipu' ? 'Access point for Spouting Horn.' : town.name === 'Hanapepe' ? 'Access point for Swinging Bridge.' : town.name === 'Kilauea' ? 'Access point for Kilauea Point Lighthouse.' : town.name === 'Mana' ? 'Access point for Polihale Beach.' : ''}`);
+    });
+
+    // Landmark markers (purple pins)
+    data.Landmarks.forEach(landmark => {
+      L.marker([landmark.latitude, landmark.longitude], {
+        icon: L.icon({
+          iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-violet.png',
+          iconSize: [25, 41]
+        })
+      }).addTo(landmarkLayer).bindPopup(`<b>${landmark.name}</b><br>${landmark.region}<br>${landmark.description}`);
+    });
+
+    // Add layers to map
+    townLayer.addTo(map);
+    landmarkLayer.addTo(map);
+
+    // Add layer control
+    L.control.layers({}, { 'Towns': townLayer, 'Landmarks': landmarkLayer }).addTo(map);
+  </script>
+</body>
+</html>
